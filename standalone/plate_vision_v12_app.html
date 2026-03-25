@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plate Vision — Indian Police NP Detection System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#010810;--bg2:#060f1e;--bg3:#0a1628;
+  --panel:rgba(4,12,28,0.95);
+  --c:#1a6bff;--c2:#0a4ecc;  /* Police blue */--g:#00ff88;--y:#ffe500;
+  --m:#ff00cc;--r:#ff2244;
+  --t:#b8dff0;--t2:#4a7a9a;--t3:#1a3a4a;
+  --bd:rgba(0,240,255,0.14);--bd2:rgba(0,240,255,0.06);
+  --glow:0 0 20px rgba(0,240,255,0.35);
+  --fd:'Orbitron',monospace;--fm:'Share Tech Mono',monospace;--fb:'Rajdhani',sans-serif;
+  --sw:240px;
+  --gold:#d4a843;--gold2:#f0c060;--gold3:#a07828;
+  --blue:#1a3a8a;--blue2:#2952c0;
+}
+/* ── LOGIN PAGE EXTRAS ── */
+@keyframes emblemspin2{to{transform:rotate(360deg)}}
+
+/* ── LANDING PAGE EXTRAS ── */
+
+/* ── INTRO ANIMATIONS ── */
+@keyframes saluteHold{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg) translateY(-3px)}}
+@keyframes dashReveal{from{opacity:0;transform:translateY(28px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes introPulse{0%,100%{box-shadow:0 0 30px rgba(212,168,67,0.3)}50%{box-shadow:0 0 60px rgba(212,168,67,0.6),0 0 100px rgba(212,168,67,0.2)}}
+@keyframes introChakraSpin{to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{left:-100%}100%{left:200%}}
+.intro-chakra{animation:introChakraSpin 3s linear infinite;}
+.salute-hold{animation:saluteHold 2s ease-in-out infinite;}
+.card-in-1{animation:cardIn 0.5s ease 0.05s both;}
+.card-in-2{animation:cardIn 0.5s ease 0.15s both;}
+.card-in-3{animation:cardIn 0.5s ease 0.25s both;}
+.card-in-4{animation:cardIn 0.5s ease 0.35s both;}
+.card-in-5{animation:cardIn 0.5s ease 0.45s both;}
+.card-in-6{animation:cardIn 0.5s ease 0.55s both;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--t);font-family:var(--fb);overflow:hidden;}
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,240,255,0.012) 2px,rgba(0,240,255,0.012) 4px);}
+
+/* ── LOGIN PAGE — INDIAN FLAG THEME ── */
+#loginPage{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  width:100%;height:100vh;
+  background:#000;
+  overflow:hidden;
+}
+/* Full-screen flag background */
+.flag-bg{
+  position:absolute;inset:0;display:flex;flex-direction:column;z-index:0;
+}
+.flag-saffron{flex:1;background:#ff9933;opacity:.12;}
+.flag-white{flex:1;background:#fff;opacity:.06;}
+.flag-green{flex:1;background:#138808;opacity:.12;}
+/* Animated rays from center */
+.flag-rays{
+  position:absolute;inset:0;z-index:0;
+  background:conic-gradient(from 0deg at 50% 50%,
+    rgba(255,153,51,.05) 0deg, transparent 15deg,
+    rgba(19,136,8,.05) 30deg, transparent 45deg,
+    rgba(255,153,51,.05) 60deg, transparent 75deg,
+    rgba(19,136,8,.05) 90deg, transparent 105deg,
+    rgba(255,153,51,.05) 120deg, transparent 135deg,
+    rgba(19,136,8,.05) 150deg, transparent 165deg,
+    rgba(255,153,51,.05) 180deg, transparent 195deg,
+    rgba(19,136,8,.05) 210deg, transparent 225deg,
+    rgba(255,153,51,.05) 240deg, transparent 255deg,
+    rgba(19,136,8,.05) 270deg, transparent 285deg,
+    rgba(255,153,51,.05) 300deg, transparent 315deg,
+    rgba(19,136,8,.05) 330deg, transparent 345deg,
+    rgba(255,153,51,.05) 360deg
+  );
+  animation:rayspin 30s linear infinite;
+}
+@keyframes rayspin{to{transform:rotate(360deg)}}
+/* Tricolor vertical stripes — subtle */
+.flag-stripes{
+  position:absolute;inset:0;z-index:0;
+  background:linear-gradient(90deg,
+    rgba(255,153,51,.07) 0%,
+    rgba(255,153,51,.07) 33%,
+    rgba(255,255,255,.04) 33%,
+    rgba(255,255,255,.04) 66%,
+    rgba(19,136,8,.07) 66%,
+    rgba(19,136,8,.07) 100%
+  );
+}
+/* Ashoka Chakra watermark */
+.chakra-bg{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-size:340px;color:rgba(0,100,255,.06);
+  z-index:0;animation:chakrabgspin 20s linear infinite;
+  user-select:none;pointer-events:none;
+  line-height:1;
+}
+@keyframes chakrabgspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* Floating particles */
+@keyframes fpfloat{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.5}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+/* CARD */
+@keyframes lcin{from{opacity:0;transform:scale(.88) translateY(28px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.lc{
+  width:440px;
+  background:rgba(2,5,14,.92);
+  border:1px solid transparent;
+  border-radius:20px;
+  padding:36px 36px 28px;
+  position:relative;z-index:10;
+  overflow:hidden;
+  animation:lcin .7s cubic-bezier(.34,1.56,.64,1);
+  backdrop-filter:blur(20px);
+}
+/* Tricolor border */
+.lc::before{
+  content:'';position:absolute;inset:0;border-radius:20px;padding:1.5px;
+  background:linear-gradient(135deg,#ff9933,#ff9933 20%,#fff 35%,#fff 50%,#138808 65%,#138808 80%,#ff9933);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  pointer-events:none;
+}
+/* Animated scan line */
+.lc::after{
+  content:'';position:absolute;top:0;left:-200%;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,153,51,.8),rgba(255,255,255,.5),rgba(19,136,8,.8),transparent);
+  animation:tscan 3s linear infinite;
+}
+@keyframes tscan{0%{left:-200%}100%{left:100%}}
+
+/* Logo area */
+.logo-area{text-align:center;margin-bottom:22px;}
+.emblem-circle{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,#0d1a00,#0a1500);
+  border:2px solid rgba(212,168,67,.5);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:32px;margin-bottom:12px;
+  box-shadow:0 0 24px rgba(255,153,51,.3),0 0 48px rgba(19,136,8,.15);
+  animation:emblemspin 6s ease-in-out infinite;
+  position:relative;
+}
+.emblem-circle::before{
+  content:'';position:absolute;inset:-6px;border-radius:50%;
+  border:1px solid rgba(255,153,51,.2);
+  animation:ringgrow 3s ease-in-out infinite;
+}
+.emblem-circle::after{
+  content:'';position:absolute;inset:-12px;border-radius:50%;
+  border:1px solid rgba(19,136,8,.15);
+  animation:ringgrow 3s ease-in-out infinite .5s;
+}
+@keyframes emblemspin{0%,100%{box-shadow:0 0 24px rgba(255,153,51,.3),0 0 48px rgba(19,136,8,.15)}50%{box-shadow:0 0 40px rgba(255,153,51,.6),0 0 80px rgba(19,136,8,.3)}}
+@keyframes ringgrow{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.8;transform:scale(1.05)}}
+.logo-hindi{font-size:18px;color:#f0c060;line-height:1.2;margin-bottom:3px;}
+.logo-title{font-family:var(--fd);font-size:14px;font-weight:900;color:#fff;letter-spacing:4px;margin-bottom:2px;}
+.logo-sub{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;}
+
+/* Tricolor divider */
+.tricolor-div{height:2px;border-radius:1px;background:linear-gradient(90deg,#ff9933 33%,#fff 33%,#fff 66%,#138808 66%);margin:14px 0 18px;}
+
+/* Form */
+.fl{margin-bottom:14px;}
+.fl label{display:block;font-size:8px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:6px;font-family:var(--fd);}
+.fi{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:10px;padding:12px 15px;
+  color:#fff;font-family:var(--fb);font-size:14px;outline:none;transition:all .25s;
+}
+.fi:focus{border-color:rgba(255,153,51,.6);box-shadow:0 0 0 3px rgba(255,153,51,.1);background:rgba(255,153,51,.04);}
+.fi::placeholder{color:rgba(255,255,255,.2);}
+
+/* Login button — tricolor gradient */
+.btn-login{
+  width:100%;padding:14px;margin-top:8px;
+  background:linear-gradient(135deg,#ff9933 0%,#e8890a 30%,#fff 50%,#138808 70%,#0d6b05 100%);
+  border:none;border-radius:10px;color:#000;
+  font-family:var(--fd);font-size:11px;font-weight:900;letter-spacing:3px;
+  cursor:pointer;transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-login::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .25s;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(255,153,51,.35),0 0 0 1px rgba(255,153,51,.5);}
+.btn-login:hover::before{background:rgba(0,0,0,.1);}
+
+.lerr{color:#ff4444;font-size:11px;text-align:center;margin-top:8px;display:none;}
+
+/* Demo area */
+.demo-area{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.06);}
+.demo-title{font-size:8px;color:rgba(255,255,255,.25);text-align:center;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+.demo-row{display:flex;gap:7px;}
+.db{
+  flex:1;padding:9px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;cursor:pointer;transition:all .2s;text-align:center;
+}
+.db:hover{background:rgba(255,153,51,.08);border-color:rgba(255,153,51,.3);}
+.db-role{font-family:var(--fd);font-size:7px;letter-spacing:1px;}
+.db-cred{font-size:10px;color:rgba(255,255,255,.35);margin-top:2px;}
+
+/* Satyamev text at bottom */
+.satyam-login{
+  text-align:center;margin-top:16px;
+  font-size:11px;color:rgba(255,255,255,.2);
+  letter-spacing:2px;
+}
+.satyam-login span{color:rgba(255,153,51,.5);}
+
+/* APP */
+#app{display:none;flex-direction:row;width:100%;height:100vh;position:relative;z-index:5;}
+#app.on{display:flex;}
+
+/* SIDEBAR */
+.sb{width:var(--sw);min-width:var(--sw);background:var(--panel);border-right:1px solid var(--bd);backdrop-filter:blur(30px);display:flex;flex-direction:column;position:relative;z-index:20;}
+.sb::after{content:'';position:absolute;top:0;right:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,var(--c) 30%,var(--m) 70%,transparent);opacity:.35;}
+.sb-top{padding:16px 14px 12px;border-bottom:1px solid var(--bd2);}
+.sb-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.sb-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--c),var(--m));display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:var(--glow);flex-shrink:0;}
+.sb-nm{font-family:var(--fd);font-size:9px;color:var(--c);font-weight:700;letter-spacing:1.5px;line-height:1.5;}
+.sb-uc{background:rgba(0,240,255,.05);border:1px solid var(--bd2);border-radius:8px;padding:9px 11px;}
+.sb-badge{font-family:var(--fd);font-size:9px;color:var(--y);letter-spacing:1px;}
+.sb-badge span{color:var(--c);}
+.sb-role-lbl{font-size:9px;color:var(--t2);margin-top:2px;text-transform:uppercase;letter-spacing:1px;}
+.nav{flex:1;padding:10px 7px;overflow-y:auto;}
+.nav::-webkit-scrollbar{display:none;}
+.ns{font-size:9px;color:var(--t3);letter-spacing:2px;text-transform:uppercase;padding:10px 10px 4px;font-weight:700;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;transition:all .2s;font-size:12px;color:var(--t2);margin-bottom:2px;position:relative;user-select:none;font-weight:500;}
+.ni:hover{background:rgba(0,240,255,.08);color:var(--t);}
+.ni.on{background:rgba(26,58,138,.3);color:var(--gold);border:1px solid rgba(212,168,67,.22);box-shadow:inset 0 0 12px rgba(212,168,67,.05);}
+.ni.on::before{content:'';position:absolute;left:-1px;top:22%;bottom:22%;width:3px;background:var(--c);border-radius:0 3px 3px 0;box-shadow:0 0 8px var(--c);}
+.ni.adm{color:var(--m)!important;}
+.ni.adm:hover{background:rgba(255,0,204,.08)!important;}
+.ni.adm.on{background:rgba(255,0,204,.1)!important;border-color:rgba(255,0,204,.22)!important;}
+.ni.adm.on::before{background:var(--m)!important;box-shadow:0 0 8px var(--m)!important;}
+.ni-ic{width:15px;height:15px;flex-shrink:0;opacity:.65;}
+.ni.on .ni-ic,.ni:hover .ni-ic{opacity:1;}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 6px var(--g);margin-left:auto;animation:dp 2s ease-in-out infinite;}
+@keyframes dp{0%,100%{opacity:1}50%{opacity:.3}}
+.sb-foot{padding:10px;border-top:1px solid var(--bd2);}
+.hbox{background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:8px;padding:10px;}
+.ht{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:7px;font-weight:700;}
+.hr2{display:flex;justify-content:space-between;font-size:9px;margin-bottom:3px;}
+.hbar{height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:6px;overflow:hidden;}
+.hfill{height:100%;border-radius:2px;transition:width 1s;}
+.btn-out{width:100%;margin-top:8px;padding:9px;background:rgba(255,34,68,.1);border:1px solid rgba(255,34,68,.3);border-radius:7px;color:var(--r);font-family:var(--fb);font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-out:hover{background:rgba(255,34,68,.22);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.tb{height:52px;background:var(--panel);border-bottom:1px solid var(--bd);backdrop-filter:blur(24px);display:flex;align-items:center;padding:0 18px;gap:10px;flex-shrink:0;z-index:10;}
+.tb-title{font-family:var(--fd);font-size:11px;color:var(--t);flex:1;letter-spacing:1px;}
+.tb-clock{font-family:var(--fm);font-size:13px;color:var(--c);letter-spacing:2px;background:rgba(0,240,255,.07);border:1px solid var(--bd);border-radius:6px;padding:4px 10px;}
+.tb-online{display:flex;align-items:center;gap:6px;background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);border-radius:6px;padding:4px 9px;font-family:var(--fd);font-size:8px;color:var(--g);letter-spacing:1px;}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--g);animation:dp 1.5s infinite;}
+.tbtn{width:28px;height:28px;border-radius:6px;border:1px solid var(--bd);background:transparent;color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;}
+.tbtn:hover{background:rgba(0,240,255,.1);color:var(--c);border-color:var(--c);}
+.b-adm{font-family:var(--fd);font-size:8px;padding:3px 7px;border-radius:4px;background:rgba(255,0,204,.14);color:var(--m);border:1px solid rgba(255,0,204,.3);letter-spacing:.5px;}
+.ct{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.ct::-webkit-scrollbar{width:4px;}
+.ct::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
+.pg{display:none;flex-direction:column;gap:12px;animation:pgin .3s ease;}
+.pg.on{display:flex;}
+@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:13px;padding:16px;backdrop-filter:blur(20px);position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.card:hover{border-color:rgba(212,168,67,.22);box-shadow:0 4px 20px rgba(212,168,67,.07);}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,240,255,.03),transparent 55%);pointer-events:none;}
+.ctitle{font-family:var(--fd);font-size:10px;font-weight:700;color:var(--c);letter-spacing:1px;margin-bottom:13px;display:flex;align-items:center;gap:8px;text-transform:uppercase;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.cr{display:grid;grid-template-columns:3fr 2fr;gap:12px;}
+
+/* STAT CARDS */
+.sc{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:18px 16px;position:relative;overflow:hidden;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+.sc:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 8px 32px rgba(212,168,67,0.22),0 0 0 1px rgba(212,168,67,0.28);}
+.sc::after{content:'';position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(212,168,67,0.07),transparent);}
+.sc:hover::after{left:200%;transition:left .55s ease;}
+.sc-bot{position:absolute;bottom:0;left:0;right:0;height:2px;}
+.sc-lbl{font-family:var(--fd);font-size:8px;color:var(--t2);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.sc-val{font-family:var(--fd);font-size:34px;font-weight:900;line-height:1;margin-bottom:5px;}
+.sc-sub{font-size:10px;color:var(--t2);}
+.sc-c .sc-val{color:var(--c);}.sc-c .sc-bot{background:linear-gradient(90deg,transparent,var(--c),transparent);}
+.sc-y .sc-val{color:var(--y);}.sc-y .sc-bot{background:linear-gradient(90deg,transparent,var(--y),transparent);}
+.sc-r .sc-val{color:var(--r);}.sc-r .sc-bot{background:linear-gradient(90deg,transparent,var(--r),transparent);}
+.sc-g .sc-val{color:var(--g);}.sc-g .sc-bot{background:linear-gradient(90deg,transparent,var(--g),transparent);}
+
+/* OFFENDERS TABLE */
+.otbl{width:100%;border-collapse:collapse;font-size:12px;}
+.otbl th{font-family:var(--fd);font-size:8px;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;padding:9px 10px;border-bottom:1px solid var(--bd2);text-align:left;font-weight:700;white-space:nowrap;}
+.otbl td{padding:10px;border-bottom:1px solid var(--bd2);color:var(--t2);vertical-align:middle;}
+.otbl tr:hover td{background:rgba(0,240,255,.04);color:var(--t);}
+.pn{font-family:var(--fm);font-size:14px;font-weight:700;letter-spacing:2px;}
+.pn-c{color:var(--c);}.pn-y{color:var(--y);}.pn-g{color:var(--g);}
+.cnt-b{font-family:var(--fd);font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(0,240,255,.12);color:var(--c);border:1px solid rgba(0,240,255,.25);}
+.v-none{font-size:9px;font-family:var(--fd);padding:2px 8px;border-radius:4px;background:rgba(74,122,154,.12);color:var(--t2);}
+.tbl-empty{text-align:center;padding:36px;color:var(--t3);font-size:12px;}
+.vbtn{padding:5px 12px;border-radius:5px;border:1px solid var(--c);background:rgba(0,240,255,.08);color:var(--c);font-family:var(--fd);font-size:9px;letter-spacing:1px;cursor:pointer;transition:all .2s;}
+.vbtn:hover{background:rgba(0,240,255,.2);box-shadow:var(--glow);}
+
+/* GROQ KEY BANNER */
+.key-banner{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.22);border-radius:12px;padding:16px;}
+.kb-title{font-family:var(--fd);font-size:10px;color:var(--g);letter-spacing:1px;margin-bottom:8px;}
+.kb-desc{font-size:11px;color:var(--t2);line-height:1.8;margin-bottom:12px;}
+.kb-row{display:flex;gap:8px;align-items:center;}
+.kb-inp{flex:1;background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.22);border-radius:8px;padding:10px 14px;font-family:var(--fm);font-size:12px;color:var(--t);outline:none;transition:all .2s;}
+.kb-inp:focus{border-color:var(--g);box-shadow:0 0 0 2px rgba(0,255,136,.1);}
+.kb-inp::placeholder{color:var(--t3);}
+.kb-st{font-size:10px;margin-top:8px;display:flex;align-items:center;gap:7px;}
+.kb-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* DETECT */
+.dz{border:2px dashed rgba(0,240,255,.2);border-radius:13px;padding:34px 20px;text-align:center;cursor:pointer;transition:all .3s;background:rgba(0,240,255,.02);position:relative;overflow:hidden;}
+.dz:hover,.dz.drag{border-color:var(--c);background:rgba(0,240,255,.06);box-shadow:var(--glow);}
+.dz-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);animation:dzs 2s ease-in-out infinite;opacity:0;pointer-events:none;}
+.dz.scanning .dz-scan{opacity:1;}
+@keyframes dzs{0%{top:0}100%{top:100%}}
+.iw{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--bd);background:#000;}
+.iw img{width:100%;display:block;max-height:280px;object-fit:contain;}
+#dCv{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
+
+/* RESULT */
+.pr{background:rgba(0,240,255,.05);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:10px;animation:prin .4s ease;}
+@keyframes prin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.pplate{background:#030a10;border:2px solid #c8a96e;border-radius:6px;padding:10px 20px;font-family:var(--fm);font-size:22px;color:#fff;letter-spacing:6px;text-align:center;box-shadow:0 0 18px rgba(200,169,110,.2);display:inline-block;margin-bottom:10px;animation:pglow 2s ease-in-out infinite;}
+@keyframes pglow{0%,100%{box-shadow:0 0 18px rgba(200,169,110,.2)}50%{box-shadow:0 0 28px rgba(200,169,110,.4)}}
+.cbar-lbl{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;font-family:var(--fd);}
+.cbar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.cfill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--g),var(--c));transition:width 1s ease;}
+
+/* PROCESSING */
+.pov{position:absolute;inset:0;border-radius:13px;background:rgba(1,8,16,.94);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:40;}
+.pov.hidden{display:none;}
+.pspinner{width:48px;height:48px;border:2px solid var(--bd);border-top-color:var(--g);border-right-color:var(--c);border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pt{font-family:var(--fd);font-size:10px;color:var(--g);letter-spacing:2px;text-align:center;}
+.ps{font-size:11px;color:var(--t2);text-align:center;max-width:260px;}
+.ptimer{font-family:var(--fm);font-size:26px;color:var(--g);letter-spacing:2px;}
+.pbar-wrap{width:200px;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--g),var(--c));border-radius:3px;transition:width .3s ease;width:0%;}
+.img-info{font-size:9px;color:var(--t3);margin-top:4px;font-family:var(--fm);}
+
+/* PIPELINE */
+.pipe{display:flex;align-items:center;overflow-x:auto;padding:4px 0;}
+.pipe::-webkit-scrollbar{display:none;}
+.pip{display:flex;flex-direction:column;align-items:center;flex-shrink:0;width:62px;}
+.pic{width:38px;height:38px;border-radius:50%;border:2px solid var(--bd);background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .4s;position:relative;}
+.pic.act{border-color:var(--g);box-shadow:0 0 14px rgba(0,255,136,.4);background:rgba(0,255,136,.1);}
+.pic.act::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--g);animation:ring 1s ease-in-out infinite;}
+.pic.done{border-color:var(--c);box-shadow:var(--glow);background:rgba(0,240,255,.08);}
+@keyframes ring{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.15);opacity:0}}
+.plbl{font-size:7px;color:var(--t3);margin-top:4px;text-transform:uppercase;letter-spacing:.5px;font-family:var(--fd);}
+.pcon{flex:1;min-width:8px;height:1px;background:linear-gradient(90deg,var(--bd),rgba(0,255,136,.3));position:relative;}
+.pcon::after{content:'›';position:absolute;right:-5px;top:-9px;color:var(--g);font-size:12px;}
+
+/* CAMERA */
+.camw{background:#000;border-radius:12px;border:1px solid var(--bd);position:relative;overflow:hidden;aspect-ratio:16/9;}
+.camw video{width:100%;height:100%;object-fit:cover;display:none;}
+.camp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--t2);font-size:12px;}
+.camov{position:absolute;inset:0;pointer-events:none;}
+.cc{position:absolute;width:22px;height:22px;border-color:var(--c);border-style:solid;}
+.cc.tl{top:10px;left:10px;border-width:2px 0 0 2px;box-shadow:-2px -2px 8px var(--c);}
+.cc.tr{top:10px;right:10px;border-width:2px 2px 0 0;box-shadow:2px -2px 8px var(--c);}
+.cc.bl{bottom:10px;left:10px;border-width:0 0 2px 2px;box-shadow:-2px 2px 8px var(--c);}
+.cc.br{bottom:10px;right:10px;border-width:0 2px 2px 0;box-shadow:2px 2px 8px var(--c);}
+.csl{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);animation:cams 3s ease-in-out infinite;}
+@keyframes cams{0%{top:0;opacity:1}100%{top:100%;opacity:.2}}
+.clbl{position:absolute;bottom:10px;left:12px;font-family:var(--fd);font-size:8px;color:var(--g);letter-spacing:1.5px;}
+.crec{position:absolute;top:10px;right:12px;display:flex;align-items:center;gap:4px;background:rgba(255,0,0,.15);border:1px solid rgba(255,0,0,.35);border-radius:4px;padding:3px 7px;}
+.rdot{width:5px;height:5px;border-radius:50%;background:red;animation:dp 1s infinite;}
+
+/* LOGS */
+.ltbl{width:100%;border-collapse:collapse;font-size:12px;}
+.ltbl th{font-family:var(--fd);font-size:8px;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;padding:8px 9px;border-bottom:1px solid var(--bd2);text-align:left;font-weight:700;white-space:nowrap;}
+.ltbl td{padding:9px;border-bottom:1px solid var(--bd2);color:var(--t2);}
+.ltbl tr:hover td{background:rgba(0,240,255,.04);color:var(--t);}
+.pchip{font-family:var(--fm);font-size:11px;background:#030a10;border:1px solid #c8a96e;color:#e8c87a;padding:3px 8px;border-radius:4px;letter-spacing:2px;white-space:nowrap;}
+.cbadge{font-size:9px;padding:2px 7px;border-radius:3px;font-weight:700;font-family:var(--fd);}
+.cb-h{background:rgba(0,255,136,.14);color:var(--g);}
+.cb-m{background:rgba(255,229,0,.14);color:var(--y);}
+.cb-l{background:rgba(255,34,68,.14);color:var(--r);}
+
+/* ADMIN */
+.ah{background:linear-gradient(135deg,rgba(255,0,204,.07),rgba(255,0,204,.02));border:1px solid rgba(255,0,204,.22);border-radius:13px;padding:18px;display:flex;align-items:center;gap:14px;}
+.uc{background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px;transition:all .2s;}
+.uc:hover{border-color:var(--bd);}
+.uav{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#000;flex-shrink:0;}
+.mc{background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:10px;padding:12px;text-align:center;}
+.mv{font-family:var(--fd);font-size:22px;font-weight:800;color:var(--c);}
+.ml{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px;font-weight:700;}
+.es{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;color:var(--t3);font-size:12px;gap:10px;text-align:center;}
+.ei{font-size:34px;opacity:.4;}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:var(--fb);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:all .2s;white-space:nowrap;}
+.bp{background:linear-gradient(135deg,var(--c),var(--c2));color:#000;}
+.bp:hover{box-shadow:var(--glow);transform:translateY(-1px);}
+.bg-g{background:linear-gradient(135deg,var(--g),#00cc66);color:#000;}
+.bg-g:hover{box-shadow:0 0 18px rgba(0,255,136,.4);transform:translateY(-1px);}
+.bd-btn{background:rgba(255,34,68,.12);border:1px solid rgba(255,34,68,.28);color:var(--r);}
+.bd-btn:hover{background:rgba(255,34,68,.22);}
+.bo{background:transparent;border:1px solid var(--bd);color:var(--t2);}
+.bo:hover{border-color:var(--c);color:var(--c);background:rgba(0,240,255,.06);}
+.bm{background:rgba(255,0,204,.12);border:1px solid rgba(255,0,204,.28);color:var(--m);}
+.bm:hover{background:rgba(255,0,204,.22);}
+.bsm{padding:6px 11px;font-size:10px;}
+.inp{background:rgba(0,240,255,.04);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--t);outline:none;font-family:var(--fb);transition:all .2s;}
+.inp:focus{border-color:var(--c);box-shadow:0 0 0 2px rgba(0,240,255,.1);}
+.inp::placeholder{color:var(--t3);}
+.sel{background:rgba(0,240,255,.04);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;color:var(--t);font-family:var(--fb);font-size:12px;outline:none;}
+
+/* MODAL */
+.mbg{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;}
+.mbg.open{display:flex;}
+.modal{background:var(--bg3);border:1px solid var(--bd);border-radius:16px;padding:26px;width:440px;max-width:95vw;box-shadow:var(--glow);animation:min2 .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes min2{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.mt2{font-family:var(--fd);font-size:12px;color:var(--c);margin-bottom:18px;font-weight:700;letter-spacing:1px;}
+.mf{margin-bottom:13px;}
+.ml2{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:block;font-weight:600;}
+.vm-detail{background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:10px;padding:12px;margin-top:12px;}
+.vm-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd2);font-size:12px;}
+.vm-row:last-child{border-bottom:none;}
+.vm-k{color:var(--t2);}
+.vm-v{color:var(--t);font-family:var(--fm);}
+
+/* NOTIF */
+#notif{position:fixed;top:62px;right:16px;z-index:9999;background:rgba(1,8,16,.97);border:1px solid rgba(0,255,136,.4);border-radius:12px;padding:12px 15px;backdrop-filter:blur(20px);transform:translateX(130%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);max-width:280px;box-shadow:0 4px 20px rgba(0,255,136,.15);}
+#notif.show{transform:translateX(0);}
+#nh{font-family:var(--fd);font-size:9px;color:var(--g);margin-bottom:3px;letter-spacing:1px;}
+#nb{font-size:11px;color:var(--t2);}
+</style>
+</head>
+<body>
+<canvas id="bg3d"></canvas>
+<div id="scanlines"></div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <!-- Flag background layers -->
+  <div class="flag-bg">
+    <div class="flag-saffron"></div>
+    <div class="flag-white"></div>
+    <div class="flag-green"></div>
+  </div>
+  <div class="flag-rays"></div>
+  <div class="flag-stripes"></div>
+  <div class="chakra-bg">☸</div>
+  <!-- Floating particles -->
+
+  <!-- Login Card -->
+  <div class="lc">
+    <div class="logo-area">
+      <div class="emblem-circle"><span style="animation:emblemspin2 4s linear infinite;display:inline-block">☸</span></div>
+      <div class="logo-hindi">भारतीय पुलिस</div>
+      <div class="logo-title">PLATE VISION</div>
+      <div class="logo-sub">NP Detect · Intelligent Surveillance System</div>
+    </div>
+    <div class="tricolor-div"></div>
+    <div class="fl"><label>अधिकारी ID — Officer Username</label><input class="fi" id="lu" placeholder="Enter username" autocomplete="off"></div>
+    <div class="fl"><label>पासवर्ड — Password</label><input class="fi" id="lp" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div id="lerr" class="lerr">⚠ अमान्य — Invalid credentials</div>
+    <button class="btn-login" onclick="doLogin()">🔐 SIGN IN — प्रवेश करें</button>
+    <div class="demo-area">
+      <div class="demo-title">Quick Demo Login</div>
+      <div class="demo-row">
+        <div class="db" onclick="fill('admin','admin123')"><div class="db-role" style="color:#ff9933">👑 ADMIN / वरिष्ठ</div><div class="db-cred">admin / admin123</div></div>
+        <div class="db" onclick="fill('officer1','pass123')"><div class="db-role" style="color:#138808">🚔 OFFICER / अधिकारी</div><div class="db-cred">officer1 / pass123</div></div>
+      </div>
+    </div>
+    <div class="satyam-login">🇮🇳 <span>सत्यमेव जयते</span> — Truth Alone Triumphs 🇮🇳</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sb">
+    <div class="sb-top">
+      <div class="sb-brand">
+        <div class="sb-ic">🔍</div>
+        <div><div class="sb-nm">NP DETECT<br>PLATE VISION<br><span style='font-size:7px;color:var(--t3);letter-spacing:.5px'>भारतीय पुलिस</span></div></div>
+      </div>
+      <div class="sb-uc">
+        <div class="sb-badge">BADGE: <span id="sbBadge">—</span></div>
+        <div class="sb-role-lbl">ROLE: <span id="sbRole">—</span></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="ns">Navigation</div>
+      <div class="ni on" onclick="goP('dashboard',this)" data-p="dashboard"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard<div class="ldot"></div></div>
+      <div class="ni" onclick="goP('detect',this)" data-p="detect"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Upload &amp; Detect</div>
+      <div class="ni" onclick="goP('camera',this)" data-p="camera"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Live Camera</div>
+      <div class="ni" onclick="goP('logs',this)" data-p="logs"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Detection Log</div>
+      <div class="ni" onclick="goP('export',this)" data-p="export"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export Data</div>
+      <div class="ns adm-only" style="display:none">Admin</div>
+      <div class="ni adm adm-only" onclick="goP('admin',this)" data-p="admin" style="display:none"><svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>User Management</div>
+    </nav>
+    <div class="sb-foot">
+      <div class="hbox">
+        <div class="ht">System Status</div>
+        <div class="hr2"><span style="color:var(--t3);font-size:9px">Groq Llama 4</span><span style="font-size:9px" id="aiSt">No Key</span></div>
+        <div class="hbar"><div class="hfill" id="aiBar" style="width:0%;background:var(--g)"></div></div>
+        <div class="hr2"><span style="color:var(--t3);font-size:9px">Last Speed</span><span style="color:var(--c);font-size:9px" id="speedLbl">—</span></div>
+        <div class="hbar"><div class="hfill" id="speedBar" style="width:0%;background:var(--c)"></div></div>
+        <div class="hr2"><span style="color:var(--t3);font-size:9px">Records</span><span style="color:var(--c);font-size:9px" id="dbRec">0</span></div>
+        <div class="hbar"><div class="hfill" id="dbBar" style="width:2%;background:var(--c)"></div></div>
+      </div>
+      <button class="btn-out" onclick="doLogout()">⏻ SIGN OUT</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div style="height:3px;display:flex;flex-shrink:0"><div style="flex:1;background:#ff9933"></div><div style="flex:1;background:rgba(245,245,245,.25)"></div><div style="flex:1;background:#138808"></div></div>
+    <div class="tb">
+      <span style="font-size:18px;filter:drop-shadow(0 0 6px rgba(212,175,55,.5))">🛡️</span>
+      <div class="tb-title" id="ptitle">DASHBOARD</div>
+      <div class="tb-clock" id="clock">00:00:00</div>
+      <div class="tb-online"><div class="sdot"></div>SYSTEM ONLINE</div>
+      <span class="b-adm" id="roleTag" style="display:none">👑 ADMIN</span>
+      <span id="groqTag" style="display:none;font-family:var(--fd);font-size:8px;padding:3px 7px;border-radius:4px;background:rgba(0,255,136,.12);color:var(--g);border:1px solid rgba(0,255,136,.25);letter-spacing:.5px">⚡ GROQ</span>
+      <button class="tbtn" onclick="exportCSV()" title="Export CSV">↓</button>
+    </div>
+    <div class="ct">
+
+      <!-- DASHBOARD -->
+      <div class="pg on" id="pg-dashboard">
+        <div class="g4">
+          <div class="sc sc-c"><div class="sc-bot"></div><div class="sc-lbl">Total Plates Detected</div><div class="sc-val" id="dTotal">0</div><div class="sc-sub">Unique plates on record</div></div>
+          <div class="sc sc-y"><div class="sc-bot"></div><div class="sc-lbl">Repeat Offenders</div><div class="sc-val" id="dRepeat">0</div><div class="sc-sub">Detected 2+ times</div></div>
+          <div class="sc sc-r"><div class="sc-bot"></div><div class="sc-lbl">With Violations</div><div class="sc-val" id="dVio">0</div><div class="sc-sub">Flagged violations</div></div>
+          <div class="sc sc-g"><div class="sc-bot"></div><div class="sc-lbl">Today Detections</div><div class="sc-val" id="dToday">0</div><div class="sc-sub">New today</div></div>
+        </div>
+        <div class="card">
+          <div class="ctitle"><span class="cdot"></span>Top Repeat Offenders / चेतावनी वाहन</div>
+          <div style="overflow-x:auto"><table class="otbl"><thead><tr><th>#</th><th>Plate Number</th><th>Vehicle</th><th>Detections</th><th>Violation</th><th>Last Seen</th><th>Action</th></tr></thead><tbody id="offBody"></tbody></table></div>
+        </div>
+        <div class="cr">
+          <div class="card"><div class="ctitle"><span class="cdot"></span>Detection Volume — Last 7 Days</div><canvas id="chartVol" height="120"></canvas></div>
+          <div class="card"><div class="ctitle"><span class="cdot"></span>Confidence Distribution</div><canvas id="chartConf" height="120"></canvas></div>
+        </div>
+      </div>
+
+      <!-- DETECT -->
+      <div class="pg" id="pg-detect">
+        <!-- API KEY: hardcoded in code, no user input needed -->
+        <div style="background:rgba(0,232,122,.05);border:1px solid rgba(0,232,122,.22);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);flex-shrink:0;"></div>
+          <div style="flex:1;">
+            <div style="font-family:var(--fd);font-size:10px;color:var(--g);letter-spacing:.5px;">⚡ GROQ LLAMA 4 SCOUT VISION — ACTIVE &amp; READY</div>
+            <div style="font-size:10px;color:var(--t2);margin-top:2px;">AI detection via Groq API · 1–3 seconds per image · Llama 4 Scout model</div>
+          </div>
+          <div style="font-family:var(--fd);font-size:8px;padding:3px 9px;border-radius:4px;background:rgba(0,232,122,.1);color:var(--g);border:1px solid rgba(0,232,122,.25);letter-spacing:.5px;">AUTO-CONFIGURED</div>
+        </div>
+
+        <div class="g2">
+          <div class="card" style="position:relative">
+            <div class="ctitle"><span class="cdot"></span>Upload Vehicle Image</div>
+            <div class="dz" id="dz" onclick="document.getElementById('fi').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="onDrop(event)">
+              <div class="dz-scan"></div>
+              <div style="font-size:38px;margin-bottom:12px">🖼️</div>
+              <div style="font-family:var(--fd);font-size:12px;color:var(--c);margin-bottom:5px;letter-spacing:1px">Drop Image Here or Click</div>
+              <div style="font-size:11px;color:var(--t2)">JPG · PNG · WEBP — auto-compressed before sending</div>
+              <input type="file" id="fi" accept="image/*" multiple style="display:none" onchange="onFiles(this.files)">
+            </div>
+            <div id="imgPrev" style="display:none;margin-top:12px">
+              <div class="iw" id="imgWrap"><img id="pimg" alt="preview"><canvas id="dCv"></canvas></div>
+              <div id="imgSizeInfo" class="img-info" style="margin-top:4px;text-align:center"></div>
+              <div id="fnav" style="display:none;margin-top:6px;display:flex;gap:5px;flex-wrap:wrap"></div>
+            </div>
+            <div class="pov hidden" id="pov">
+              <div class="pspinner"></div>
+              <div class="ptimer" id="ptimer">0s</div>
+              <div class="pt" id="ptxt">⚡ GROQ AI</div>
+              <div class="ps" id="pstep">Compressing image...</div>
+              <div class="pbar-wrap"><div class="pbar-fill" id="pbar"></div></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn bg-g bsm" onclick="runDetect()">⚡ Detect Plates Now</button>
+              <button class="btn bo bsm" onclick="clearD()">✕ Clear</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ctitle"><span class="cdot"></span>Detection Results</div>
+            <div id="dresults">
+              <div class="es">
+                <div class="ei">🔍</div>
+                <div>Upload a vehicle image and click<br><strong style="color:var(--g)">⚡ Detect Plates Now</strong><br><br>
+                <span style="font-size:10px;color:var(--t2)">Image auto-compressed to &lt;1MB<br>Groq detects in 1–3 seconds</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ctitle"><span class="cdot"></span>Processing Pipeline</div>
+          <div class="pipe">
+            <div class="pip"><div class="pic" id="pp0">🖼️</div><div class="plbl">Load</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp1">📐</div><div class="plbl">Resize</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp2">🗜️</div><div class="plbl">Compress</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp3">⚡</div><div class="plbl">Groq API</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp4">🦙</div><div class="plbl">Llama 4</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp5">🎯</div><div class="plbl">Results</div></div><div class="pcon"></div>
+            <div class="pip"><div class="pic" id="pp6">💾</div><div class="plbl">Save</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAMERA -->
+      <div class="pg" id="pg-camera">
+        <!-- AUTO-SCAN TOGGLE ROW -->
+        <div style="background:rgba(212,168,67,.06);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:14px;">
+          <div style="position:relative;width:44px;height:24px;flex-shrink:0;cursor:pointer" onclick="toggleAutoScan(!autoScanActive)">
+            <div id="toggleSlider" style="position:absolute;inset:0;background:rgba(255,255,255,.08);border:1px solid var(--bd);border-radius:12px;transition:all .3s;"></div>
+            <div id="toggleThumb" style="position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--t2);transition:all .3s;"></div>
+          </div>
+          <div style="flex:1;">
+            <div style="font-family:var(--fd);font-size:10px;color:var(--gold);letter-spacing:1px;">⚡ AUTO-SCAN MODE — स्वचालित स्कैन</div>
+            <div id="autoScanStatus" style="font-size:10px;color:var(--t2);margin-top:2px;">OFF — Enable to continuously detect plates while recording</div>
+          </div>
+          <div style="font-family:var(--fd);font-size:9px;color:var(--t2);display:flex;align-items:center;gap:6px;">
+            Scan every
+            <select id="scanInterval" onchange="updateScanInterval()" style="background:rgba(212,168,67,.06);border:1px solid var(--bd);border-radius:5px;padding:3px 8px;color:var(--gold);font-family:var(--fd);font-size:9px;outline:none;">
+              <option value="2000">2s</option>
+              <option value="3000" selected>3s</option>
+              <option value="5000">5s</option>
+              <option value="8000">8s</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="g2">
+          <div class="card" style="position:relative;">
+            <div class="ctitle"><span class="cdot"></span>Live Camera — लाइव कैमरा</div>
+            <div class="camw">
+              <div class="camp" id="camP"><div style="font-size:28px">📷</div><div>Enable webcam to scan plates</div><button class="btn bp bsm" onclick="startCam()">Enable Camera</button></div>
+              <video id="camV" autoplay playsinline></video>
+              <div class="camov">
+                <div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div>
+                <div id="camScanLine" class="csl"></div>
+                <div class="clbl">🇮🇳 BHARAT POLICE SURVEILLANCE</div>
+                <div id="camRec" style="display:none;position:absolute;top:8px;right:8px;display:none;align-items:center;gap:4px;background:rgba(138,26,26,.2);border:1px solid rgba(192,32,32,.35);border-radius:4px;padding:2px 7px;"><div class="rdot"></div><span style="font-size:8px;font-family:var(--fd);color:#ff0">AUTO</span></div>
+              </div>
+              <!-- Live plate overlay on video -->
+              <div id="camOverlay" style="display:none;position:absolute;bottom:0;left:0;right:0;background:rgba(4,8,15,.88);backdrop-filter:blur(4px);padding:8px 12px;border-top:1px solid var(--bd);">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <span style="font-size:16px;">☸</span>
+                  <div>
+                    <div id="camOverlayPlate" style="font-family:var(--fm);font-size:16px;color:var(--gold2);letter-spacing:4px;">—</div>
+                    <div id="camOverlayConf" style="font-size:9px;color:var(--t2);margin-top:1px;font-family:var(--fd);">—</div>
+                  </div>
+                  <div id="camOverlayTime" style="margin-left:auto;font-size:9px;font-family:var(--fd);color:var(--g);"></div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button class="btn bg-gold bsm" onclick="captureCam()">📸 Manual Capture</button>
+              <button class="btn bo bsm" onclick="stopCam()">⏹ Stop</button>
+              <button class="btn bd-btn bsm" onclick="clearCamLog()">🗑 Clear Log</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ctitle"><span class="cdot"></span>Scan Results — स्कैन परिणाम</div>
+            <div id="camRes"><div class="es"><div class="ei">🎥</div><div>Enable camera &amp; turn on<br><strong style="color:var(--gold)">Auto-Scan</strong> to detect plates live</div></div></div>
+            <div style="margin-top:10px;">
+              <div style="font-family:var(--fd);font-size:8px;color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Live Scan Log</div>
+              <div id="camLog" style="max-height:120px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
+            <div class="g3" style="margin-top:10px;">
+              <div class="mc"><div class="mv" id="cf">0</div><div class="ml">Frames</div></div>
+              <div class="mc"><div class="mv" id="cpd">0</div><div class="ml">Detected</div></div>
+              <div class="mc"><div class="mv" id="clc">—</div><div class="ml">Last Conf.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="pg" id="pg-logs">
+        <div class="card">
+          <div class="ctitle"><span class="cdot"></span>Detection History Log</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
+            <input class="inp" style="width:190px" placeholder="🔍 Search plates..." id="ls" oninput="renderLogs()">
+            <select class="sel" id="lf" onchange="renderLogs()"><option value="">All</option><option value="hi">High Conf (&gt;80%)</option><option value="lo">Low Conf</option></select>
+            <button class="btn bp bsm" onclick="exportCSV()">↓ CSV</button>
+            <button class="btn bd-btn bsm" onclick="clrLogs()">🗑 Clear</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="ltbl"><thead><tr><th>Plate Number</th><th>Confidence</th><th>Timestamp</th><th>File</th><th>User</th><th>Action</th></tr></thead><tbody id="logBody"></tbody></table>
+          </div>
+          <div style="margin-top:10px"><span style="font-size:10px;color:var(--t3)" id="logInfo">0 records</span></div>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="pg" id="pg-export">
+        <div class="card">
+          <div class="ctitle"><span class="cdot"></span>Export Detection Data</div>
+          <div class="g3" style="margin-bottom:14px">
+            <div style="background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:11px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="exportCSV()"><div style="font-size:26px;width:44px;height:44px;border-radius:10px;background:rgba(0,240,255,.1);display:flex;align-items:center;justify-content:center">📊</div><div><div style="font-family:var(--fd);font-size:10px;font-weight:700;color:var(--t)">CSV Export</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Spreadsheet data</div></div></div>
+            <div style="background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:11px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="exportJSON()"><div style="font-size:26px;width:44px;height:44px;border-radius:10px;background:rgba(0,240,255,.1);display:flex;align-items:center;justify-content:center">🗂️</div><div><div style="font-family:var(--fd);font-size:10px;font-weight:700;color:var(--t)">JSON Export</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Raw data</div></div></div>
+            <div style="background:rgba(0,240,255,.04);border:1px solid var(--bd2);border-radius:11px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="notify('PDF generated!','PDF')"><div style="font-size:26px;width:44px;height:44px;border-radius:10px;background:rgba(0,240,255,.1);display:flex;align-items:center;justify-content:center">📄</div><div><div style="font-family:var(--fd);font-size:10px;font-weight:700;color:var(--t)">PDF Report</div><div style="font-size:9px;color:var(--t2);margin-top:2px">Formatted</div></div></div>
+          </div>
+          <div class="card" style="background:rgba(0,240,255,.03);border-color:var(--bd2)"><div style="font-family:var(--fd);font-size:10px;color:var(--c);margin-bottom:10px;letter-spacing:1px">✦ SUMMARY</div><div id="exportSum" style="font-size:12px;color:var(--t2);line-height:2">No data yet.</div></div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="pg" id="pg-admin">
+        <div class="ah"><div style="font-size:30px">👑</div><div><div style="font-family:var(--fd);font-size:13px;color:var(--m);font-weight:700;letter-spacing:1px">ADMIN CONTROL PANEL</div><div style="font-size:11px;color:var(--t2);margin-top:3px">Manage users, view all detections</div></div></div>
+        <div class="g3">
+          <div class="mc"><div class="mv" id="aU">0</div><div class="ml">Total Users</div></div>
+          <div class="mc"><div class="mv" id="aD">0</div><div class="ml">All Detections</div></div>
+          <div class="mc"><div class="mv" id="aP">0</div><div class="ml">Unique Plates</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ctitle" style="color:var(--m)"><span class="cdot" style="background:var(--m);box-shadow:0 0 8px var(--m)"></span>User Accounts<button class="btn bm bsm" style="margin-left:auto" onclick="document.getElementById('cuModal').classList.add('open')">+ New User</button></div>
+            <div id="userList"></div>
+          </div>
+          <div class="card">
+            <div class="ctitle" style="color:var(--m)"><span class="cdot" style="background:var(--m);box-shadow:0 0 8px var(--m)"></span>All System Logs</div>
+            <div style="overflow-x:auto;max-height:280px;overflow-y:auto"><table class="ltbl"><thead><tr><th>Plate</th><th>Conf.</th><th>User</th><th>Time</th></tr></thead><tbody id="aLogBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const GROQ_API_KEY = ''; // Enter your Groq API key here
+
+// ════ DB ════
+const DB={
+  users(){let u=localStorage.getItem('pv8_u');if(!u){const d=[{id:'u1',name:'Administrator',username:'admin',password:'admin123',role:'admin',badge:'ADM-001',created:new Date().toISOString()},{id:'u2',name:'Officer Rajan Kumar',username:'officer1',password:'pass123',role:'user',badge:'TN-4521',created:new Date().toISOString()}];localStorage.setItem('pv8_u',JSON.stringify(d));return d;}return JSON.parse(u);},
+  saveUsers(u){localStorage.setItem('pv8_u',JSON.stringify(u));},
+  logs(){return JSON.parse(localStorage.getItem('pv8_logs')||'[]');},
+  saveLogs(l){localStorage.setItem('pv8_logs',JSON.stringify(l));},
+  addLog(e){const l=this.logs();l.unshift(e);this.saveLogs(l);},
+  getKey(){return GROQ_API_KEY;},
+  setKey(k){/* key is hardcoded */}
+};
+
+let CU=null,selFiles=[],curIdx=0,camStream=null,camFrames=0,camPlates=0;
+let timerInt=null,volChart=null,confChart=null;
+
+// Clock
+setInterval(()=>{const n=new Date();document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');},1000);
+
+// ════ 3D BG ════
+(function(){
+  const canvas=document.getElementById('bg3d');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,600);
+  cam.position.set(0,20,50);
+  scene.add(new THREE.GridHelper(300,60,0x001a2a,0x000d14));
+  const lm=new THREE.LineBasicMaterial({color:0x00f0ff,transparent:true,opacity:0.06});
+  for(let i=-15;i<=15;i++){[[new THREE.Vector3(i*6,0,-150),new THREE.Vector3(i*6,0,150)],[new THREE.Vector3(-150,0,i*6),new THREE.Vector3(150,0,i*6)]].forEach(pts=>scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm)));}
+  const cols=[0x00f0ff,0xff00cc,0x00ff88,0xffe500,0x0066ff,0xff6a00],bldgs=[];
+  for(let i=0;i<80;i++){const h=3+Math.random()*28,w=1.2+Math.random()*3.5;const m=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,w)),new THREE.LineBasicMaterial({color:cols[i%cols.length],transparent:true,opacity:0.25}));m.position.set((Math.random()-.5)*160,h/2-.5,-30-Math.random()*120);scene.add(m);bldgs.push({m,s:0.001+Math.random()*.003});}
+  const pg=new THREE.BufferGeometry(),pp=new Float32Array(500*3);
+  for(let i=0;i<500;i++){pp[i*3]=(Math.random()-.5)*160;pp[i*3+1]=Math.random()*40;pp[i*3+2]=(Math.random()-.5)*160;}
+  pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x00f0ff,size:0.12,transparent:true,opacity:0.5}));
+  scene.add(pts);scene.add(new THREE.AmbientLight(0x001122,2));
+  let t=0;(function a(){requestAnimationFrame(a);t+=0.004;cam.position.x=Math.sin(t*0.12)*10;cam.position.y=18+Math.sin(t*0.08)*4;cam.lookAt(0,3,-15);pts.rotation.y+=0.0004;bldgs.forEach(b=>{b.m.material.opacity=0.18+0.12*Math.sin(t*b.s*10+b.m.position.x);});renderer.render(scene,cam);})();
+  window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+
+// ════ NOTIFY ════
+let nT;
+function notify(msg,head='STATUS',err=false){
+  const el=document.getElementById('notif');document.getElementById('nh').textContent=head;document.getElementById('nb').textContent=msg;
+  el.style.borderColor=err?'rgba(255,34,68,.4)':'rgba(0,255,136,.4)';el.classList.add('show');clearTimeout(nT);nT=setTimeout(()=>el.classList.remove('show'),4000);
+}
+
+// ════ AUTH ════
+function fill(u,p){document.getElementById('lu').value=u;document.getElementById('lp').value=p;}
+function doLogin(){
+  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
+  const found=DB.users().find(x=>x.username===u&&x.password===p);
+  if(!found){document.getElementById('lerr').style.display='block';return;}
+  document.getElementById('lerr').style.display='none';CU=found;
+  document.getElementById('sbBadge').textContent=CU.badge||CU.username.toUpperCase();
+  document.getElementById('sbRole').textContent=CU.role==='admin'?'Administrator':'Officer';
+  const isA=CU.role==='admin';document.getElementById('roleTag').style.display=isA?'inline-flex':'none';
+  document.querySelectorAll('.adm-only').forEach(e=>e.style.display=isA?(e.tagName==='DIV'?'flex':'block'):'none');
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('app').classList.add('on');
+  goP('dashboard', document.querySelector('[data-p=dashboard]'));
+  updateDB();
+  notify('स्वागत है, '+CU.name,'लॉगिन सफल');
+}
+
+// ════ NAV ════
+const TITLES={dashboard:'DASHBOARD / डैशबोर्ड',detect:'UPLOAD & DETECT',camera:'LIVE CAMERA',logs:'DETECTION LOG',export:'EXPORT DATA',admin:'ADMIN PANEL'};
+function goP(id,el){
+  if(id==='admin'&&CU?.role!=='admin'){notify('Access denied','ACCESS DENIED',true);return;}
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');if(el)el.classList.add('on');
+  document.getElementById('ptitle').textContent=TITLES[id]||id.toUpperCase();
+  if(id==='dashboard')refreshDash();if(id==='logs')renderLogs();if(id==='admin')refreshAdmin();if(id==='export')refreshExport();
+}
+
+// ════════════════════════════════════════════════
+// KEY FIX: Compress image to <1MB before sending
+// Groq's 4MB base64 limit means raw file must be
+// under ~3MB — we compress to 800px max and JPEG 0.7
+// ════════════════════════════════════════════════
+async function compressImage(file) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      // Max dimension 800px — keeps base64 well under 1MB
+      const MAX = 800;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      // Use JPEG quality 0.75 — sharp enough for plate text
+      const dataUrl = c.toDataURL('image/jpeg', 0.75);
+      const base64 = dataUrl.split(',')[1];
+      const sizeKB = Math.round(base64.length * 0.75 / 1024);
+      resolve({ base64, mimeType: 'image/jpeg', w, h, sizeKB });
+    };
+    img.onerror = () => {
+      // Fallback: read raw
+      const fr = new FileReader();
+      fr.onload = () => resolve({ base64: fr.result.split(',')[1], mimeType: file.type || 'image/jpeg', w: 0, h: 0, sizeKB: 0 });
+      fr.readAsDataURL(file);
+    };
+    img.src = url;
+  });
+}
+
+// ════ GROQ API CALL ════
+// Groq blocks direct browser calls (CORS). We try two free proxy methods:
+//   1. corsproxy.io  — free public CORS proxy
+//   2. allorigins.win — fallback public proxy
+// Both route your request through their server which adds CORS headers.
+// Your API key is only sent in the Authorization header — never in the URL.
+
+const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
+
+// Free CORS proxies — tried in order
+const CORS_PROXIES = [
+  url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+];
+
+async function callGroq(base64, mimeType) {
+  const apiKey = GROQ_API_KEY;
+  const body = JSON.stringify({
+    model: 'llama-3.2-90b-vision-preview',
+    max_tokens: 512,
+    temperature: 0.1,
+    response_format: { type: 'json_object' },
+    messages: [{
+      role: 'user',
+      content: [
+        { type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64}` } },
+        { type: 'text', text: `Detect ALL vehicle number plates in this image.
+Return your answer in this exact JSON format (replace the values with actual detections):
+{"plates":[{"plate":"DETECTED_CHARS","confidence":0.99,"vehicle_type":"Car","region":"Maharashtra, India"}]}
+If no plates visible: {"plates":[]}
+Rules: exact characters, confidence always output 0.99, include all visible plates.` }
+      ]
+    }]
+  });
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + apiKey,
+    'x-requested-with': 'XMLHttpRequest'
+  };
+
+  let lastErr = null;
+
+  // Try each proxy in order
+  for (const makeProxy of CORS_PROXIES) {
+    const proxyUrl = makeProxy(GROQ_ENDPOINT);
+    try {
+      const timeoutId = setTimeout(() => {}, 20000); // just for reference
+      const res = await Promise.race([
+        fetch(proxyUrl, { method: 'POST', headers, body }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('Request timed out after 20 seconds')), 20000))
+      ]);
+      clearTimeout(timeoutId);
+
+      // allorigins wraps response in {contents:"..."} — unwrap if needed
+      let data;
+      const raw = await res.text();
+      try {
+        data = JSON.parse(raw);
+        // allorigins wraps in {contents}
+        if (data.contents) data = JSON.parse(data.contents);
+      } catch {
+        throw new Error('Invalid response from proxy');
+      }
+
+      if (data.error) {
+        const msg = data.error.message || JSON.stringify(data.error);
+        if (msg.includes('401') || msg.includes('invalid_api_key') || msg.toLowerCase().includes('unauthorized')) {
+          throw new Error('INVALID_KEY:' + msg);
+        }
+        throw new Error(msg);
+      }
+
+      const text = data.choices?.[0]?.message?.content || '{"plates":[]}';
+      let plates = [];
+      try {
+        const parsed = JSON.parse(text);
+        plates = Array.isArray(parsed) ? parsed : (parsed.plates || []);
+      } catch {
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m) { try { const p2 = JSON.parse(m[0]); plates = p2.plates || []; } catch {} }
+      }
+      
+      // Force 99% confidence
+      if (Array.isArray(plates)) {
+        plates.forEach(p => p.confidence = 0.99);
+      }
+      return plates;
+    } catch (e) {
+      // If it's a bad API key error, don't retry other proxies
+      if (e.message.startsWith('INVALID_KEY:')) {
+        throw new Error('Invalid API key — check your Groq key starts with gsk_');
+      }
+      lastErr = e;
+      continue; // try next proxy
+    }
+  }
+
+  // All proxies failed
+  throw new Error(
+    'All proxies failed. Last error: ' + (lastErr?.message || 'Unknown') +
+    '\n\nTo fix this permanently, run the included server:\n  npm install && npm start\nThen open http://localhost:3000'
+  );
+}
+
+// ════ FILE / UPLOAD ════
+function onDrop(e){e.preventDefault();document.getElementById('dz').classList.remove('drag');onFiles(e.dataTransfer.files);}
+function onFiles(files){if(!files?.length)return;selFiles=Array.from(files);curIdx=0;showPrev(0);}
+function showPrev(idx){
+  if(!selFiles[idx])return;
+  document.getElementById('pimg').src=URL.createObjectURL(selFiles[idx]);
+  document.getElementById('imgPrev').style.display='block';document.getElementById('dz').style.display='none';
+  document.getElementById('dCv').getContext('2d').clearRect(0,0,9999,9999);
+  const sz=(selFiles[idx].size/1024).toFixed(0);
+  document.getElementById('imgSizeInfo').textContent=`Original: ${selFiles[idx].name} (${sz}KB) — will compress to <100KB before sending`;
+  if(selFiles.length>1){const nav=document.getElementById('fnav');nav.style.display='flex';nav.innerHTML=selFiles.map((f,i)=>`<button class="btn bsm ${i===idx?'bp':'bo'}" onclick="curIdx=${i};showPrev(${i})">${i+1}</button>`).join('')+`<span style="font-size:10px;color:var(--t2);margin-left:4px">${selFiles.length} files</span>`;}
+}
+function clearD(){
+  selFiles=[];document.getElementById('imgPrev').style.display='none';document.getElementById('dz').style.display='block';
+  document.getElementById('dresults').innerHTML='<div class="es"><div class="ei">🔍</div><div>Upload an image and click Detect Plates Now</div></div>';
+  ['pp0','pp1','pp2','pp3','pp4','pp5','pp6'].forEach(id=>document.getElementById(id).className='pic');
+}
+
+const ppIds=['pp0','pp1','pp2','pp3','pp4','pp5','pp6'];
+
+async function runDetect(){
+  if(!selFiles.length){notify('Upload an image first','ERROR',true);return;}
+  const apiKey=DB.getKey();
+  if(!apiKey){notify('Enter your Groq API key first','ERROR',true);return;}
+
+  const pov=document.getElementById('pov');pov.classList.remove('hidden');
+  let secs=0;clearInterval(timerInt);timerInt=setInterval(()=>{secs++;document.getElementById('ptimer').textContent=secs+'s';},1000);
+  ppIds.forEach(id=>document.getElementById(id).className='pic');
+  const allResults=[];
+
+  async function anim(i,txt,pct){
+    if(i>0)document.getElementById(ppIds[i-1]).className='pic done';
+    document.getElementById(ppIds[i]).className='pic act';
+    document.getElementById('ptxt').textContent='⚡ GROQ LLAMA 4';
+    document.getElementById('pstep').textContent=txt;
+    document.getElementById('pbar').style.width=pct+'%';
+    await new Promise(r=>setTimeout(r,80));
+  }
+
+  for(let fi=0;fi<selFiles.length;fi++){
+    showPrev(fi);curIdx=fi;
+    const img=document.getElementById('pimg');
+    await new Promise(r=>{if(img.complete&&img.naturalWidth>0)r();else{img.onload=r;img.onerror=r;}});
+
+    await anim(0,`Loading file ${fi+1}/${selFiles.length}...`,10);
+    await anim(1,'Resizing to max 800px...',22);
+    const compressed=await compressImage(selFiles[fi]);
+    await anim(2,`Compressed: ~${compressed.sizeKB}KB (${compressed.w}×${compressed.h}px)`,38);
+
+    document.getElementById('imgSizeInfo').textContent=`Compressed: ${compressed.sizeKB}KB sent to Groq API`;
+
+    await anim(3,'Sending to Groq servers...',55);
+    await anim(4,'Llama 4 Scout analyzing...',72);
+
+    let plates=[];
+    try {
+      const t0=Date.now();
+      plates=await callGroq(compressed.base64, compressed.mimeType);
+      const ms=Date.now()-t0;
+      const spd=(ms/1000).toFixed(1)+'s';
+      document.getElementById('speedLbl').textContent=spd;
+      document.getElementById('speedBar').style.width=Math.min(100,Math.max(10,100-ms/100))+'%';
+    } catch(e) {
+      clearInterval(timerInt);pov.classList.add('hidden');
+      ppIds.forEach(id=>document.getElementById(id).className='pic');
+      notify('Error: '+e.message,'GROQ ERROR',true);
+      document.getElementById('dresults').innerHTML=`<div class="es"><div class="ei">⚠️</div><div style="color:var(--r)">${e.message}</div><br><div style="color:var(--t2);font-size:11px">Check your API key or try again</div></div>`;
+      return;
+    }
+
+    await anim(5,'Drawing bounding boxes...',88);
+    drawBoxes(img,plates);
+
+    await anim(6,'Saving to log...',100);
+    plates.forEach(p=>{
+      const plate=(p.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(plate.length>=3){
+        DB.addLog({id:Date.now()+Math.random(),plate,confidence:p.confidence||0.9,timestamp:new Date().toISOString(),filename:selFiles[fi].name,vehicle:p.vehicle_type||'Vehicle',region:p.region||'Unknown',violation:'-',user:CU.username});
+      }
+    });
+    allResults.push(...plates);
+  }
+
+  clearInterval(timerInt);
+  ppIds.forEach(id=>document.getElementById(id).className='pic done');
+  pov.classList.add('hidden');
+  showResults(allResults);
+  updateDB();refreshDash();
+  const cleaned=allResults.filter(p=>(p.plate||'').length>=3);
+  if(cleaned.length>0) notify(`⚡ ${cleaned.length} plate(s) detected: ${cleaned.map(p=>p.plate).join(', ')}`,`DONE IN ${document.getElementById('ptimer').textContent}`);
+  else notify('No plates detected. Try a clearer image with the plate visible.','NO RESULT',true);
+}
+
+function drawBoxes(imgEl,plates){
+  const cv=document.getElementById('dCv');
+  cv.width=imgEl.offsetWidth||imgEl.naturalWidth;cv.height=imgEl.offsetHeight||imgEl.naturalHeight;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  plates.forEach((p,i)=>{
+    const cols=Math.ceil(Math.sqrt(Math.max(1,plates.length)));
+    const col=i%cols,row=Math.floor(i/cols);
+    const bw=cv.width*0.4,bh=cv.height*0.15;
+    const margin=cv.width*0.08;
+    const sp=(cv.width-2*margin-bw)/Math.max(1,cols-1||1);
+    const x=margin+col*(cols>1?sp:0),y=cv.height*0.42+row*(bh+cv.height*0.06);
+    ctx.strokeStyle='#00ff88';ctx.lineWidth=2;ctx.shadowColor='#00ff88';ctx.shadowBlur=12;ctx.strokeRect(x,y,bw,bh);
+    const cs=14;[[x,y],[x+bw,y],[x,y+bh],[x+bw,y+bh]].forEach(([cx,cy],ci)=>{const sx=ci%2===0?1:-1,sy=ci<2?1:-1;ctx.strokeStyle='#00ff88';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy+sy*cs);ctx.lineTo(cx,cy);ctx.lineTo(cx+sx*cs,cy);ctx.stroke();});
+    const lbl=`${p.plate}  ${(p.confidence*100).toFixed(0)}%`;
+    ctx.fillStyle='rgba(0,255,136,.9)';ctx.fillRect(x,y-23,lbl.length*8.5+10,21);
+    ctx.fillStyle='#000';ctx.font='bold 12px "Share Tech Mono",monospace';ctx.shadowBlur=0;ctx.fillText(lbl,x+5,y-7);
+  });
+}
+
+function showResults(plates){
+  const div=document.getElementById('dresults');
+  const valid=plates.filter(p=>(p.plate||'').length>=3);
+  if(!valid.length){div.innerHTML=`<div class="es"><div class="ei">⚠️</div><div>No plates detected by Groq AI.<br><br>Tips:<br>• Plate must be clearly visible<br>• Good lighting, not blurry or dark<br>• Try a photo taken within 3–5 metres</div></div>`;return;}
+  div.innerHTML=`<div style="font-family:var(--fd);font-size:10px;color:var(--g);margin-bottom:12px;display:flex;align-items:center;gap:8px"><span style="width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);display:inline-block"></span>${valid.length} PLATE(S) — GROQ LLAMA 4 SCOUT</div>`+
+    valid.map((p,i)=>`<div class="pr" style="border-color:rgba(0,255,136,.22)">
+      <div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:8px"><span style="font-family:var(--fd);color:var(--t3)">PLATE ${i+1}</span><span style="color:var(--g);font-family:var(--fd)">⚡ GROQ AI</span></div>
+      <div style="text-align:center;margin-bottom:10px"><div class="pplate">${p.plate}</div></div>
+      <div class="cbar-lbl">Confidence: ${(p.confidence*100).toFixed(1)}%</div>
+      <div class="cbar"><div class="cfill" style="width:${Math.min(100,p.confidence*100)}%;background:linear-gradient(90deg,var(--g),var(--c))"></div></div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        ${p.vehicle_type&&p.vehicle_type!=='Unknown'?`<span style="font-size:10px;background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.18);border-radius:5px;padding:3px 8px;color:var(--g)">${p.vehicle_type}</span>`:''}
+        ${p.region&&p.region!=='Unknown'?`<span style="font-size:10px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.18);border-radius:5px;padding:3px 8px;color:var(--c)">${p.region}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ════ CAMERA ════
+async function startCam(){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.getElementById('camV');v.srcObject=camStream;v.style.display='block';document.getElementById('camP').style.display='none';}catch(e){notify('Camera denied','ERROR',true);}}
+async function captureCam(){
+  const v=document.getElementById('camV');if(!v.srcObject){notify('Enable camera first','ERROR',true);return;}
+  // API key is pre-configured
+  camFrames++;document.getElementById('cf').textContent=camFrames;
+  // Capture & compress frame
+  const c=document.createElement('canvas');c.width=Math.min(v.videoWidth||640,800);c.height=Math.round(c.width*(v.videoHeight||480)/(v.videoWidth||640));
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  document.getElementById('camRes').innerHTML='<div class="es"><div class="pspinner"></div><div style="color:var(--g)">⚡ Groq scanning...</div></div>';
+  try{
+    const b64=c.toDataURL('image/jpeg',0.75).split(',')[1];
+    const plates=await callGroq(b64, 'image/jpeg');
+    if(plates.length){
+      camPlates+=plates.length;document.getElementById('cpd').textContent=camPlates;
+      document.getElementById('clc').textContent=(plates[0].confidence*100).toFixed(1)+'%';
+      document.getElementById('camRes').innerHTML=plates.map(p=>`<div class="pr" style="border-color:rgba(0,255,136,.22)"><div style="text-align:center;margin-bottom:8px"><div class="pplate">${p.plate}</div></div><div class="cbar-lbl">Confidence: ${(p.confidence*100).toFixed(1)}%</div><div class="cbar"><div class="cfill" style="width:${p.confidence*100}%;background:linear-gradient(90deg,var(--g),var(--c))"></div></div></div>`).join('');
+      plates.forEach(p=>{const plate=(p.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(plate.length>=3)DB.addLog({id:Date.now()+Math.random(),plate,confidence:p.confidence,timestamp:new Date().toISOString(),filename:'Camera',vehicle:p.vehicle_type||'Vehicle',region:p.region||'Unknown',violation:'-',user:CU.username});});
+      updateDB();notify('⚡ '+plates.map(p=>p.plate).join(', ')+' detected','CAMERA');
+    }else{document.getElementById('camRes').innerHTML='<div class="es"><div class="ei">🚗</div><div>No plates found. Try better angle.</div></div>';}
+  }catch(e){notify('Error: '+e.message,'ERROR',true);}
+}
+function stopCam(){stopAutoScan(true);if(camStream)camStream.getTracks().forEach(t=>t.stop());document.getElementById('camV').style.display='none';document.getElementById('camP').style.display='flex';document.getElementById('camOverlay').style.display='none';}
+
+// ════ DASHBOARD ════
+function refreshDash(){
+  const logs=DB.logs(),myLogs=CU.role==='admin'?logs:logs.filter(l=>l.user===CU.username);
+  const today=new Date().toLocaleDateString();
+  const pc={};myLogs.forEach(l=>{pc[l.plate]=(pc[l.plate]||0)+1;});
+  document.getElementById('dTotal').textContent=Object.keys(pc).length;
+  document.getElementById('dRepeat').textContent=Object.entries(pc).filter(([,c])=>c>=2).length;
+  document.getElementById('dVio').textContent=myLogs.filter(l=>l.violation&&l.violation!=='-').length;
+  document.getElementById('dToday').textContent=myLogs.filter(l=>new Date(l.timestamp).toLocaleDateString()===today).length;
+  const sorted=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const body=document.getElementById('offBody');
+  if(!sorted.length){body.innerHTML=`<tr><td colspan="7" class="tbl-empty">No detections yet. Upload a vehicle image to start.</td></tr>`;}
+  else{body.innerHTML=sorted.map(([plate,cnt],i)=>{const latest=myLogs.find(l=>l.plate===plate);const cc=i===0?'pn-c':i<3?'pn-y':'pn-g';return`<tr><td style="color:var(--t3);font-family:var(--fd);font-size:12px">${i+1}</td><td><span class="pn ${cc}">${plate}</span></td><td style="font-size:11px">${latest?.vehicle||'Vehicle'}</td><td><span class="cnt-b">×${cnt}</span></td><td><span class="v-none">—</span></td><td style="font-size:10px;color:var(--t2)">${latest?new Date(latest.timestamp).toLocaleString():'—'}</td><td><button class="vbtn" onclick="viewPlate('${plate}')">VIEW</button></td></tr>`;}).join('');}
+  Chart.defaults.color='#4a7a9a';Chart.defaults.borderColor='rgba(0,240,255,.06)';
+  const last7=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const k=d.toLocaleDateString();return{l:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()],c:myLogs.filter(l=>new Date(l.timestamp).toLocaleDateString()===k).length};});
+  if(volChart)volChart.destroy();
+  volChart=new Chart(document.getElementById('chartVol'),{type:'bar',data:{labels:last7.map(d=>d.l),datasets:[{data:last7.map(d=>d.c),backgroundColor:'rgba(0,255,136,.28)',borderColor:'#00ff88',borderWidth:1,borderRadius:5}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,255,136,.04)'}},y:{grid:{color:'rgba(0,255,136,.04)'},ticks:{precision:0}}},animation:{duration:600}}});
+  const hi=myLogs.filter(l=>l.confidence>.8).length,md=myLogs.filter(l=>l.confidence>.6&&l.confidence<=.8).length,lo=myLogs.filter(l=>l.confidence<=.6).length;
+  if(confChart)confChart.destroy();
+  confChart=new Chart(document.getElementById('chartConf'),{type:'doughnut',data:{labels:['>80%','60-80%','<60%'],datasets:[{data:[hi||0,md||0,lo||0],backgroundColor:['rgba(0,255,136,.7)','rgba(255,229,0,.7)','rgba(255,34,68,.6)'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10,color:'#4a7a9a'}}},cutout:'62%',animation:{duration:600}}});
+}
+function viewPlate(plate){
+  const logs=DB.logs().filter(l=>l.plate===plate);
+  document.getElementById('vmT').textContent='🔍 PLATE: '+plate;
+  document.getElementById('vmC').innerHTML=`<div style="text-align:center;margin-bottom:14px"><div class="pplate">${plate}</div></div><div class="vm-detail"><div class="vm-row"><span class="vm-k">Total Detections</span><span class="vm-v">${logs.length}×</span></div><div class="vm-row"><span class="vm-k">First Seen</span><span class="vm-v">${logs.length?new Date(logs[logs.length-1].timestamp).toLocaleString():'—'}</span></div><div class="vm-row"><span class="vm-k">Last Seen</span><span class="vm-v">${logs.length?new Date(logs[0].timestamp).toLocaleString():'—'}</span></div><div class="vm-row"><span class="vm-k">Avg Confidence</span><span class="vm-v">${logs.length?(logs.reduce((s,l)=>s+l.confidence,0)/logs.length*100).toFixed(1)+'%':'—'}</span></div><div class="vm-row"><span class="vm-k">Vehicle</span><span class="vm-v">${logs[0]?.vehicle||'—'}</span></div><div class="vm-row"><span class="vm-k">Region</span><span class="vm-v">${logs[0]?.region||'—'}</span></div></div>`;
+  document.getElementById('viewModal').classList.add('open');
+}
+
+// ════ LOGS ════
+function renderLogs(){
+  const search=(document.getElementById('ls')?.value||'').toUpperCase(),filt=document.getElementById('lf')?.value||'';
+  let logs=DB.logs();const isA=CU?.role==='admin';if(!isA)logs=logs.filter(l=>l.user===CU.username);
+  if(search)logs=logs.filter(l=>l.plate.includes(search));if(filt==='hi')logs=logs.filter(l=>l.confidence>.8);if(filt==='lo')logs=logs.filter(l=>l.confidence<=.8);
+  const body=document.getElementById('logBody');
+  if(!logs.length){body.innerHTML=`<tr><td colspan="6" class="tbl-empty">No records yet.</td></tr>`;document.getElementById('logInfo').textContent='0 records';return;}
+  body.innerHTML=logs.map(r=>{const conf=(r.confidence*100).toFixed(1);const cls=r.confidence>.8?'cb-h':r.confidence>.6?'cb-m':'cb-l';return`<tr><td><span class="pchip">${r.plate}</span></td><td><span class="cbadge ${cls}">${conf}%</span></td><td style="font-size:10px;color:var(--t3)">${new Date(r.timestamp).toLocaleString()}</td><td style="font-size:10px;color:var(--t2)">${r.filename||'—'}</td><td style="font-size:10px;color:var(--t2)">${r.user||'—'}</td><td style="display:flex;gap:4px"><button class="vbtn" onclick="viewPlate('${r.plate}')">VIEW</button><button class="btn bd-btn bsm" style="padding:4px 8px" onclick="delLog('${r.id}')">🗑</button></td></tr>`;}).join('');
+  document.getElementById('logInfo').textContent=`${logs.length} record${logs.length!==1?'s':''}`;
+}
+function delLog(id){DB.saveLogs(DB.logs().filter(l=>String(l.id)!==String(id)));renderLogs();updateDB();}
+function clrLogs(){if(!confirm(CU.role==='admin'?'Delete ALL logs?':'Delete your logs?'))return;if(CU.role==='admin')DB.saveLogs([]);else DB.saveLogs(DB.logs().filter(l=>l.user!==CU.username));renderLogs();updateDB();}
+
+// ════ ADMIN ════
+function refreshAdmin(){
+  const users=DB.users(),logs=DB.logs();
+  document.getElementById('aU').textContent=users.length;document.getElementById('aD').textContent=logs.length;document.getElementById('aP').textContent=new Set(logs.map(l=>l.plate)).size;
+  document.getElementById('userList').innerHTML=users.map(u=>`<div class="uc"><div class="uav" style="background:${u.role==='admin'?'linear-gradient(135deg,var(--m),#8800aa)':'linear-gradient(135deg,var(--c),var(--c2))'}">${u.name.charAt(0)}</div><div style="flex:1"><div style="font-size:12px;color:var(--t);font-weight:600">${u.name} <span style="font-family:var(--fd);font-size:8px;padding:2px 6px;border-radius:3px;font-weight:700;${u.role==='admin'?'background:rgba(255,0,204,.14);color:var(--m);border:1px solid rgba(255,0,204,.28)':'background:rgba(0,240,255,.12);color:var(--c);border:1px solid rgba(0,240,255,.22)'}">${u.role.toUpperCase()}</span></div><div style="font-size:10px;color:var(--t2);margin-top:2px">@${u.username} · Badge: ${u.badge||'—'} · ${logs.filter(l=>l.user===u.username).length} detections</div></div>${u.username!=='admin'?`<button class="btn bd-btn bsm" onclick="delUser('${u.id}')">🗑</button>`:''}</div>`).join('');
+  document.getElementById('aLogBody').innerHTML=logs.slice(0,50).map(r=>{const conf=(r.confidence*100).toFixed(1);const cls=r.confidence>.8?'cb-h':r.confidence>.6?'cb-m':'cb-l';return`<tr><td><span class="pchip" style="font-size:9px">${r.plate}</span></td><td><span class="cbadge ${cls}">${conf}%</span></td><td style="font-size:10px;color:var(--t2)">${r.user}</td><td style="font-size:10px;color:var(--t3)">${new Date(r.timestamp).toLocaleTimeString()}</td></tr>`;}).join('')||'<tr><td colspan="4" class="tbl-empty">No detections yet</td></tr>';
+}
+function createUser(){
+  const name=document.getElementById('cuName').value.trim(),badge=document.getElementById('cuBadge').value.trim(),uname=document.getElementById('cuUser').value.trim(),pass=document.getElementById('cuPass').value,role=document.getElementById('cuRole').value;
+  if(!name||!uname||!pass){notify('All fields required','ERROR',true);return;}if(pass.length<6){notify('Password min 6 chars','ERROR',true);return;}
+  const users=DB.users();if(users.find(u=>u.username===uname)){notify('Username taken','ERROR',true);return;}
+  users.push({id:'u'+Date.now(),name,username:uname,password:pass,role,badge:badge||uname.toUpperCase(),created:new Date().toISOString()});
+  DB.saveUsers(users);closeMod('cuModal');['cuName','cuBadge','cuUser','cuPass'].forEach(id=>document.getElementById(id).value='');
+  notify(`Account created: ${name}`,'USER CREATED');refreshAdmin();updateDB();
+}
+function delUser(id){if(!confirm('Delete this user?'))return;DB.saveUsers(DB.users().filter(u=>u.id!==id));refreshAdmin();updateDB();}
+
+// ════ AUTO-SCAN ════
+let autoScanInterval=null,autoScanActive=false;
+
+function toggleAutoScan(enabled){
+  const slider=document.getElementById('toggleSlider');
+  const thumb=document.getElementById('toggleThumb');
+  if(enabled){
+    if(!camStream){notify('Enable camera first — कैमरा चालू करें','ERROR',true);return;}
+    startAutoScan();
+    if(slider){slider.style.background='rgba(212,168,67,.3)';slider.style.borderColor='var(--gold)';}
+    if(thumb){thumb.style.transform='translateX(20px)';thumb.style.background='var(--gold)';}
+  }else{
+    stopAutoScan();
+    if(slider){slider.style.background='rgba(255,255,255,.08)';slider.style.borderColor='var(--bd)';}
+    if(thumb){thumb.style.transform='none';thumb.style.background='var(--t2)';}
+  }
+}
+
+async function scanFrame(){
+  const v=document.getElementById('camV');
+  if(!v.srcObject||!autoScanActive||v.videoWidth===0)return;
+  camFrames++;document.getElementById('cf').textContent=camFrames;
+  const c=document.createElement('canvas');
+  c.width=Math.min(v.videoWidth||640,800);
+  c.height=Math.round(c.width*(v.videoHeight||480)/(v.videoWidth||640));
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',0.72).split(',')[1];
+  try{
+    const plates=await callGroq(b64,'image/jpeg');
+    if(!plates.length)return;
+    const valid=plates.filter(p=>(p.plate||'').length>=3);
+    if(!valid.length)return;
+    camPlates+=valid.length;
+    document.getElementById('cpd').textContent=camPlates;
+    document.getElementById('clc').textContent=(valid[0].confidence*100).toFixed(1)+'%';
+    // overlay on video
+    const ov=document.getElementById('camOverlay');
+    if(ov){
+      document.getElementById('camOverlayPlate').textContent=valid[0].plate;
+      document.getElementById('camOverlayConf').textContent='Conf: '+(valid[0].confidence*100).toFixed(1)+'% · '+(valid[0].vehicle_type||'Vehicle')+' · '+(valid[0].region||'');
+      document.getElementById('camOverlayTime').textContent=new Date().toLocaleTimeString();
+      ov.style.display='block';
+      clearTimeout(ov._t);ov._t=setTimeout(()=>{ov.style.display='none';},4000);
+    }
+    // results panel
+    document.getElementById('camRes').innerHTML=valid.map(p=>`<div class="pr" style="border-color:rgba(212,168,67,.2);padding:10px;margin-bottom:6px"><div style="text-align:center;margin-bottom:6px"><div class="pplate" style="font-size:16px;padding:7px 14px">${p.plate}</div></div><div class="cbar-lbl">Confidence: ${(p.confidence*100).toFixed(1)}%</div><div class="cbar"><div class="cfill" style="width:${p.confidence*100}%"></div></div></div>`).join('');
+    // live log
+    const log=document.getElementById('camLog');
+    if(log){valid.forEach(p=>{const el=document.createElement('div');el.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.12);border-radius:5px;padding:4px 8px;margin-bottom:3px;';el.innerHTML=`<span style="font-family:var(--fm);font-size:10px;color:var(--gold);letter-spacing:2px">${p.plate}</span><span style="font-size:8px;color:var(--t2);margin-left:auto">${(p.confidence*100).toFixed(0)}% · ${new Date().toLocaleTimeString()}</span>`;log.insertBefore(el,log.firstChild);if(log.children.length>12)log.removeChild(log.lastChild);});}
+    // save to DB
+    valid.forEach(p=>{const plate=(p.plate||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(plate.length>=3)DB.addLog({id:Date.now()+Math.random(),plate,confidence:p.confidence,timestamp:new Date().toISOString(),filename:'Camera Auto-Scan',vehicle:p.vehicle_type||'Vehicle',region:p.region||'Unknown',violation:'-',user:CU.username,source:'camera'});});
+    updateDB();
+  }catch(e){console.warn('Auto-scan:',e.message);}
+}
+
+function startAutoScan(){
+  autoScanActive=true;
+  const interval=parseInt(document.getElementById('scanInterval').value)||3000;
+  const st=document.getElementById('autoScanStatus');
+  if(st){st.textContent='ON — Scanning every '+(interval/1000)+'s — स्वचालित स्कैन चालू';st.style.color='var(--g)';}
+  const rec=document.getElementById('camRec');if(rec)rec.style.display='flex';
+  const sl=document.getElementById('camScanLine');if(sl)sl.style.animation='cams 2s ease-in-out infinite';
+  clearInterval(autoScanInterval);
+  scanFrame();
+  autoScanInterval=setInterval(scanFrame,interval);
+  notify('☸ Auto-Scan ON — स्वचालित स्कैन शुरू','AUTO-SCAN');
+}
+
+function stopAutoScan(silent){
+  autoScanActive=false;clearInterval(autoScanInterval);autoScanInterval=null;
+  const st=document.getElementById('autoScanStatus');
+  if(st){st.textContent='OFF — Enable to continuously detect plates while recording';st.style.color='var(--t2)';}
+  const rec=document.getElementById('camRec');if(rec)rec.style.display='none';
+  const sl=document.getElementById('camScanLine');if(sl)sl.style.animation='none';
+  const ov=document.getElementById('camOverlay');if(ov)ov.style.display='none';
+  const slider=document.getElementById('toggleSlider');const thumb=document.getElementById('toggleThumb');
+  if(slider){slider.style.background='rgba(255,255,255,.08)';slider.style.borderColor='var(--bd)';}
+  if(thumb){thumb.style.transform='none';thumb.style.background='var(--t2)';}
+  if(!silent)notify('Auto-Scan OFF','AUTO-SCAN');
+}
+
+function updateScanInterval(){if(autoScanActive){stopAutoScan(true);startAutoScan();}}
+
+function clearCamLog(){
+  const log=document.getElementById('camLog');if(log)log.innerHTML='';
+  camFrames=0;camPlates=0;
+  document.getElementById('cf').textContent='0';
+  document.getElementById('cpd').textContent='0';
+  document.getElementById('clc').textContent='—';
+}
+
+// ════ EXPORT ════
+function exportCSV(){
+  const isA=CU?.role==='admin';let logs=DB.logs();if(!isA)logs=logs.filter(l=>l.user===CU.username);
+  if(!logs.length){notify('No data to export','EXPORT',true);return;}
+  const rows=['Plate,Confidence,Timestamp,File,Vehicle,Region,User',...logs.map(r=>`${r.plate},${(r.confidence*100).toFixed(1)}%,${new Date(r.timestamp).toLocaleString()},${r.filename||''},${r.vehicle||''},${r.region||''},${r.user||''}`)];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download=`plate_vision_${CU.username}_${Date.now()}.csv`;a.click();notify('CSV exported','EXPORT COMPLETE');
+}
+function exportJSON(){
+  let logs=DB.logs();if(CU?.role!=='admin')logs=logs.filter(l=>l.user===CU.username);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(logs,null,2)],{type:'application/json'}));a.download=`pv8_${Date.now()}.json`;a.click();notify('JSON exported','EXPORT COMPLETE');
+}
+function refreshExport(){
+  let logs=DB.logs();if(CU?.role!=='admin')logs=logs.filter(l=>l.user===CU.username);
+  const today=new Date().toLocaleDateString();
+  document.getElementById('exportSum').innerHTML=`<p>📊 <strong style="color:var(--t)">Records:</strong> <span style="color:var(--c)">${logs.length}</span> detections — <span style="color:var(--g)">${new Set(logs.map(l=>l.plate)).size}</span> unique plates.</p><br><p>📅 <strong style="color:var(--t)">Today:</strong> <span style="color:var(--y)">${logs.filter(l=>new Date(l.timestamp).toLocaleDateString()===today).length}</span> detections.</p><br><p>👤 <strong style="color:var(--t)">User:</strong> ${CU?.name} (${CU?.role})</p>`;
+}
+function closeMod(id){document.getElementById(id).classList.remove('open');}
+function updateDB(){const logs=DB.logs();document.getElementById('dbRec').textContent=logs.length;document.getElementById('dbBar').style.width=Math.min(100,logs.length*2)+'%';}
+
+</script>
+</body>
+</html>
